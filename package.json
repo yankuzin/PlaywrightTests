@@ -1,12 +1,17 @@
 {
   "name": "playwrighttests",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=chromium",
+    "test:api": "playwright test --project=api",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "playwright show-report"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "End-to-end and API tests for a real estate website, written with Playwright and TypeScript and run in GitHub Actions.",
   "devDependencies": {
     "@playwright/test": "^1.51.1",
     "@types/node": "^22.13.14"

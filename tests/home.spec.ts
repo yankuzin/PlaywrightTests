@@ -8,50 +8,39 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Should open home page", async ({ page }) => {
-  const home = new HomePage(page);
-  const title = await home.getTitle();
-  expect(title).toBe("Ignatev Estate");
+  await expect(page).toHaveTitle("Ignatev Estate");
 });
 
-test("Should open listings", async ({ page }) => {
-  const navbar = new Navbar(page);
-  await navbar.clickOnTab("Listings");
-  expect(page.url()).toBe("https://estateadmin.somespace.space/listings");
-});
+const navigationCases = [
+  { tab: "Listings", path: "/listings" },
+  { tab: "Insider Club", path: "/club" },
+  { tab: "Insights", path: "/insights" },
+  { tab: "About Us", path: "/about-us" },
+] as const;
 
-test("Should open the Insider Club", async ({ page }) => {
-  const navbar = new Navbar(page);
-  await navbar.clickOnTab("Insider Club");
-  expect(page.url()).toBe("https://estateadmin.somespace.space/club");
-});
-
-test("Should open insights", async ({ page }) => {
-  const navbar = new Navbar(page);
-  await navbar.clickOnTab("Insights");
-  expect(page.url()).toBe("https://estateadmin.somespace.space/insights");
-});
-
-test("Should open about us", async ({ page }) => {
-  const navbar = new Navbar(page);
-  await navbar.clickOnTab("About Us");
-  expect(page.url()).toBe("https://estateadmin.somespace.space/about-us");
-});
+for (const { tab, path } of navigationCases) {
+  test(`Should open ${tab} from the navbar`, async ({ page }) => {
+    const navbar = new Navbar(page);
+    await navbar.clickOnTab(tab);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+  });
+}
 
 test("Should open video", async ({ page }) => {
   const home = new HomePage(page);
   await home.clickOnWatchVideo();
-  await home.isMoviePlayerVisible();
-  expect(await home.isMoviePlayerVisible()).toBeTruthy();
+  await expect(home.moviePlayer).toBeVisible();
 });
 
-test("Should check if contact us section is in focus", async ({ page }) => {
+test("Should scroll to the contact us section", async ({ page }) => {
   const home = new HomePage(page);
   await home.clickOnContactUs();
-  await home.isContactUsFormInViewport();
-  expect(await home.isContactUsFormVisible()).toBeTruthy();
+  await expect(home.contactUsForm).toBeInViewport();
+  await expect(home.contactUsForm).toBeVisible();
 });
 
 test("Should input keywords in search bar", async ({ page }) => {
   const searchBar = new SearchBar(page);
   await searchBar.typeInKeywordInput("test");
+  await expect(searchBar.keywordInput).toHaveValue("test");
 });

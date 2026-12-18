@@ -1,50 +1,40 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-/**
+ * Playwright configuration.
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  timeout: 600000,
   testDir: "./tests",
-  /* Run tests in files in parallel */
+  /* One minute per test is plenty for UI checks on a public site. */
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
+  /* Fail the build on CI if test.only is left in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
+  /* Retry on CI only, so flaky tests show up as "flaky" instead of failing the run. */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: "html",
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  workers: process.env.CI ? 2 : undefined,
+  /* HTML report everywhere, plus inline annotations on GitHub pull requests. */
+  reporter: process.env.CI
+    ? [["github"], ["html", { open: "never" }], ["list"]]
+    : [["html", { open: "never" }], ["list"]],
   use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: "https://estateadmin.somespace.space",
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    baseURL: process.env.BASE_URL ?? "https://estateadmin.somespace.space",
+    /* Evidence for failures: trace on retry, screenshot and video kept only on failure. */
     trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
-
-  /* Configure projects for major browsers */
   projects: [
     {
+      name: "api",
+      testMatch: /.*\.api\.spec\.ts/,
+    },
+    {
       name: "chromium",
+      testIgnore: /.*\.api\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });

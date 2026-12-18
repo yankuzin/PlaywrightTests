@@ -49,7 +49,6 @@ export class HomePage {
   }
 
   async isContactUsFormInViewport() {
-    console.log("Accessing contact us form in viewport");
     await expect(this.contactUsForm).toBeInViewport();
   }
 }
