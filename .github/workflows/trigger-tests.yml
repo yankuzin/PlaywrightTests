@@ -19,7 +19,6 @@ concurrency:
 jobs:
   test:
     timeout-minutes: 30
-    # Pinned: the Playwright version in package-lock.json does not support ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +32,7 @@ jobs:
         run: npm ci
 
       - name: Install Chromium
+        timeout-minutes: 10
         run: npx playwright install --with-deps chromium
 
       - name: Run API smoke tests

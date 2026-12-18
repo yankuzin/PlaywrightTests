@@ -13,7 +13,7 @@
   "license": "ISC",
   "description": "End-to-end and API tests for a real estate website, written with Playwright and TypeScript and run in GitHub Actions.",
   "devDependencies": {
-    "@playwright/test": "^1.51.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.14"
   },
   "dependencies": {
