@@ -1,12 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Playwright configuration.
+ * Two targets, both public practice sites:
+ * - UI tests run against Sauce Demo, a demo web shop.
+ * - API tests run against Restful Booker, a demo hotel-booking REST API.
+ * Override either with UI_BASE_URL or API_BASE_URL.
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: "./tests",
-  /* One minute per test is plenty for UI checks on a public site. */
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
@@ -20,7 +22,8 @@ export default defineConfig({
     ? [["github"], ["html", { open: "never" }], ["list"]]
     : [["html", { open: "never" }], ["list"]],
   use: {
-    baseURL: process.env.BASE_URL ?? "https://estateadmin.somespace.space",
+    /* The demo shop marks elements with data-test, so getByTestId reads it. */
+    testIdAttribute: "data-test",
     /* Evidence for failures: trace on retry, screenshot and video kept only on failure. */
     trace: "on-first-retry",
     screenshot: "only-on-failure",
@@ -30,11 +33,18 @@ export default defineConfig({
     {
       name: "api",
       testMatch: /.*\.api\.spec\.ts/,
+      use: {
+        baseURL: process.env.API_BASE_URL ?? "https://restful-booker.herokuapp.com",
+        extraHTTPHeaders: { Accept: "application/json" },
+      },
     },
     {
       name: "chromium",
       testIgnore: /.*\.api\.spec\.ts/,
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: process.env.UI_BASE_URL ?? "https://www.saucedemo.com",
+      },
     },
   ],
 });

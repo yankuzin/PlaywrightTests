@@ -35,7 +35,7 @@ jobs:
         timeout-minutes: 10
         run: npx playwright install --with-deps chromium
 
-      - name: Run API smoke tests
+      - name: Run API tests
         run: npx playwright test --project=api
 
       - name: Run UI tests

@@ -11,12 +11,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "End-to-end and API tests for a real estate website, written with Playwright and TypeScript and run in GitHub Actions.",
+  "description": "UI and API test automation with Playwright and TypeScript, run in GitHub Actions on every pull request.",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.14"
-  },
-  "dependencies": {
-    "winston": "^3.17.0"
   }
 }

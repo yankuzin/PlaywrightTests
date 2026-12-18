@@ -2,35 +2,42 @@
 
 [![Playwright Tests](https://github.com/yankuzin/PlaywrightTests/actions/workflows/trigger-tests.yml/badge.svg)](https://github.com/yankuzin/PlaywrightTests/actions/workflows/trigger-tests.yml)
 
-End-to-end and API tests for a real estate website, written in TypeScript with [Playwright](https://playwright.dev). The suite runs in GitHub Actions on every push and pull request, and every run keeps an HTML report.
+UI and API test automation in TypeScript with [Playwright](https://playwright.dev). The suite runs in GitHub Actions on every push and pull request, and every run keeps an HTML report.
+
+Both targets are public practice sites, so anyone can clone the repo and run it:
+
+- **UI:** [Sauce Demo](https://www.saucedemo.com), a demo web shop
+- **API:** [Restful Booker](https://restful-booker.herokuapp.com), a demo hotel-booking REST API
 
 ## What it covers
 
 | Area | Tests |
 | --- | --- |
-| API smoke checks | Each main page answers with HTTP 200 and an HTML page, checked without a browser |
-| Navigation | The navbar opens Listings, Insider Club, Insights and About Us |
-| Home page | Page title, the video player, scrolling to the contact form |
-| Search | Keyword, type, location, bedrooms and price range filters |
+| Login | Valid login, locked-out user, wrong password, empty form |
+| Product list | Sorting by price and name, cart badge on add and remove |
+| Checkout | Full order for two items with the order total checked, required fields |
+| REST API | Auth, create, read, update and delete a booking, plus refused requests without a token and with bad credentials |
 
 ## How it's built
 
-- **Page Object Model:** pages and shared components live in `pages/`, so tests read as user steps and selectors sit in one place.
-- **Typed test data:** search options are enums in `helpers/enums/`.
-- **Web-first assertions:** `expect(...).toHaveURL()`, `toBeVisible()` and similar wait on their own, with no fixed sleeps.
-- **Two projects:** `api` runs fast HTTP checks first, and `chromium` runs the browser tests.
-- **Failure evidence:** retries on CI, a trace on the first retry, and a screenshot and video kept for every failed test.
+- **Page Object Model:** one class per page in `pages/`, so tests read as user steps and selectors live in one place.
+- **Custom fixtures:** `tests/fixtures.ts` hands each test ready page objects and a `loggedIn` fixture that starts on the product list.
+- **Stable selectors:** `getByTestId` with the site's `data-test` attributes, no XPath.
+- **Web-first assertions:** `toHaveURL`, `toHaveText` and `toHaveCount` wait on their own, with no fixed sleeps.
+- **Two projects:** `api` runs the REST tests without a browser, and `chromium` runs the UI tests.
+- **Failure evidence:** retries on CI, a trace on the first retry, and a screenshot and video for every failed test.
 
 ```
 .
 ├── .github/workflows/trigger-tests.yml   # CI pipeline
-├── helpers/enums/                        # typed test data
 ├── pages/                                # page objects
-│   └── components/                       # navbar, search bar
 ├── tests/
-│   ├── home.spec.ts                      # home page and navigation
-│   ├── search.spec.ts                    # search filters
-│   └── pages.api.spec.ts                 # API smoke checks
+│   ├── api/booking.api.spec.ts           # REST API tests
+│   ├── data/users.ts                     # demo accounts
+│   ├── fixtures.ts                       # custom fixtures
+│   ├── login.spec.ts
+│   ├── inventory.spec.ts
+│   └── checkout.spec.ts
 └── playwright.config.ts
 ```
 
@@ -40,24 +47,21 @@ End-to-end and API tests for a real estate website, written in TypeScript with [
 npm ci
 npx playwright install chromium
 npm test                 # everything
-npm run test:api         # API checks only
+npm run test:api         # API tests only
+npm run test:ui          # UI tests only
 npm run test:headed      # watch the browser tests run
 npm run report           # open the last HTML report
 ```
 
-To test another environment, set `BASE_URL`:
-
-```bash
-BASE_URL=https://staging.example.com npm test
-```
+Point the suite at another environment with `UI_BASE_URL` or `API_BASE_URL`.
 
 ## CI pipeline
 
 The workflow in `.github/workflows/trigger-tests.yml`:
 
 1. installs dependencies with an npm cache,
-2. installs Chromium,
-3. runs the API checks, then the UI tests,
+2. installs Chromium, with a 10-minute limit,
+3. runs the API tests, then the UI tests,
 4. annotates failures directly on the pull request,
 5. uploads the HTML report as a build artifact for 30 days.
 
