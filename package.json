@@ -1,17 +1,19 @@
 {
   "name": "playwrighttests",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=chromium",
+    "test:api": "playwright test --project=api",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "playwright show-report"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "UI and API test automation with Playwright and TypeScript, run in GitHub Actions on every pull request.",
   "devDependencies": {
-    "@playwright/test": "^1.51.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.14"
-  },
-  "dependencies": {
-    "winston": "^3.17.0"
   }
 }
